@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>駅伝ラップ計測</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="駅伝ラップ">
+<meta name="theme-color" content="#c8432b">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111518);--panel:light-dark(#f1f3f4,#1b2125);--line:light-dark(#d9dde0,#2c353b);--ink:light-dark(#14202a,#eef2f4);--mute:light-dark(#5a6670,#9aa7b0);--track:#c8432b;--trackD:#9e2f1c;--go:#f2c230;--ok:light-dark(#1d6b45,#5fd197)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{touch-action:manipulation;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "UD デジタル 教科書体 NP-B","UD Digi Kyokasho NP-B","BIZ UDPGothic","Hiragino Sans","ヒラギノ角ゴシック",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:8px 14px;background:var(--panel);font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+select,input[type=text],input[type=number]{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg)}
+.num{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mute);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--track);color:#fff;background-image:repeating-linear-gradient(180deg,transparent 0 46px,rgba(255,255,255,.16) 46px 48px)}
+.hin{max-width:1240px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+@media(max-height:500px){.clock{font-size:40px!important}h1{font-size:18px}}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:22px;line-height:1.1}
+.clock{font-size:clamp(44px,12vw,68px);font-weight:700;line-height:1.05;letter-spacing:.01em;margin:6px 0 4px}
+.sub{font-size:14px;opacity:.9}
+.dist{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.25);border-radius:10px;padding:4px 4px 4px 10px;font-size:14px}
+.dist select{background:#fff;color:#14202a;border:0;font-weight:700}
+nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
+nav button{flex:none;background:transparent;color:#fff;border-radius:10px 10px 0 0;padding:10px 16px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header>
+ <div class="hin">
+  <div class="top">
+   <h1><img src="data:image/png;base64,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" alt="" width="36" height="36" style="vertical-align:middle;border-radius:9px;margin-right:8px">駅伝ラップ計測</h1>
+   <label class="dist">1周 <select id="lapSel" aria-label="1周の距離"></select></label>
+  </div>
+  <div class="clock num" id="clock">0:00.0</div>
+  <div class="sub" id="status">スタート前です</div>
+  <nav id="tabs" role="tablist"></nav>
+ </div>
+</header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:16px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+section[hidden]{display:none}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:-16px 0 14px;padding:12px 0 10px;position:sticky;top:0;z-index:5;background:var(--bg)}
+#bStart .bc{font-size:.8em;margin-left:10px;opacity:.85}
+.ctl button{min-height:56px;font-size:18px}
+#bStart{grid-column:1/-1;min-height:68px;font-size:22px;background:var(--track);color:#fff}
+#bStart.run{background:#14202a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.rb{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:108px;padding:10px 12px;border:2px solid var(--line);background:var(--panel);border-radius:14px;gap:2px;position:relative;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.rb .nm{font-size:18px;line-height:1.2}
+.rb .lp{font-size:26px;line-height:1.1}
+.rb .mt{font-size:13px;color:var(--mute);font-weight:400}
+.df{font-weight:700;white-space:nowrap}.df.up{color:#d0302a}.df.dn{color:#1f63d6}.df.eq{color:var(--mute)}
+:root{--up:#d0302a}
+.rb .lp .df{font-size:16px;margin-left:6px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 18px}
+.cmp div{border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.cmp span{display:block;font-size:13px;color:var(--mute)}
+.cmp b{font-size:24px;line-height:1.2}
+.cmp .df{font-size:20px}
+@media(max-width:600px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.rb .cnt{position:absolute;top:8px;right:10px;background:var(--track);color:#fff;border-radius:99px;min-width:30px;padding:0 8px;text-align:center;font-size:15px}
+.rb{border-left:10px solid var(--tc,var(--line))}
+.rb .cnt{background:var(--tc,var(--track))}
+.tg{display:inline-block;background:var(--tc);color:#fff;border-radius:6px;padding:0 8px;font-size:13px;font-weight:700}
+.rb.done{border-color:var(--ok);border-left-color:var(--tc,var(--ok))}.rb.done .cnt{background:var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.rb.flash{animation:fl .5s}
+@keyframes fl{0%{background:var(--go);color:#14202a}100%{background:var(--panel)}}
+.hint{font-size:13px;color:var(--mute);margin:10px 0 0}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}.rb{min-height:128px;padding:12px 14px}.rb .nm{font-size:20px}.rb .lp{font-size:30px}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main>
+<section id="p-timer">
+ <div class="ctl">
+  <button id="bStart">一斉スタート</button>
+  <button id="bUndo">1つ取り消す</button>
+  <button id="bReset">リセット</button>
+ </div>
+ <div class="legend" id="legend"></div>
+ <div class="grid" id="grid"></div>
+ <p class="hint" id="hintT">選手が地点を通過したら、その選手のボタンを押します。同じ選手のボタンは<span id="gTxt">5</span>秒以内の連続タップを無視します（押し間違い防止）。</p>
+</section>
+
+<style>
+.row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.kpi div{background:var(--panel);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:26px;line-height:1.15}
+.kpi span{font-size:13px;color:var(--mute)}
+h2{font-size:20px;margin:22px 0 8px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px}
+.bar .t{height:22px;background:var(--panel);border-radius:6px;overflow:hidden}
+.bar .f{height:100%;background:var(--mute);border-radius:6px}
+.bar.me .f{background:var(--track)}
+.bar.me{font-weight:700}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:7.5em minmax(0,1fr) 4.8em}}
+</style>
+<section id="p-runner" hidden>
+ <div class="row2"><label>選手 <select id="rSel" aria-label="選手を選ぶ"></select></label></div>
+ <div id="rBody"></div>
+</section>
+
+<style>
+.tcard{border:2px solid var(--tc,var(--line));border-top-width:10px;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.tcard h3{color:var(--tc)}
+.bar.me .f{background:var(--tc,var(--track))}
+.tcard h3{margin:0 0 4px;font-size:20px}
+.tsum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-bottom:6px}
+.tsum b{color:var(--ink);font-size:18px}
+</style>
+<section id="p-team" hidden>
+ <div id="tBody"></div>
+</section>
+
+<style>
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.set label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.roster td,.roster th{text-align:left}
+.roster input[type=text]{width:100%;min-width:7em}
+.roster select{min-width:4.5em}
+.bench input{width:6.5em;text-align:right}
+@media(max-width:600px){.set{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="p-set" hidden>
+ <div class="set">
+  <label>1周の距離（m）<span class="row2" style="margin:0"><select id="lapSel2"></select><input type="number" id="lapCustom" min="50" max="5000" step="10" placeholder="自由入力" aria-label="距離を自由入力"></span></label>
+  <label>目標周回数（0＝制限なし）<input type="number" id="target" min="0" max="50"></label>
+  <label>連打防止（秒）<input type="number" id="guard" min="0" max="60"></label>
+ </div>
+ <h2>選手名簿</h2>
+ <p class="note">「参加」に印がある選手だけが計測画面に出ます。チームは A・B など自由に入力できます。</p>
+ <div class="scroll"><table class="roster"><thead><tr><th>No</th><th>参加</th><th>名前</th><th>男女</th><th>チーム</th></tr></thead><tbody id="rosterB"></tbody></table></div>
+ <div class="row2" style="margin-top:10px"><button id="addR">選手を追加</button><button id="delR">最後の選手を削除</button></div>
+ <h2>比較の目安（3000m のタイム）</h2>
+ <p class="note">過去の全国中学校駅伝・静岡県の中学駅伝の結果から作った<b>おおよその目安</b>です（男子は1区間3km、女子は3km換算）。分:秒で書きかえられます。</p>
+ <div class="scroll"><table class="bench"><thead><tr><th>目安</th><th>男子</th><th>女子</th></tr></thead><tbody id="benchB"></tbody></table></div>
+ <div class="row2" style="margin-top:10px"><button id="benchReset">目安を初期値にもどす</button></div>
+</section>
+
+<style>
+.rec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0}
+.rec .a{display:flex;gap:6px}
+#bXls{background:var(--ok);color:#fff}
+.btnf{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;background:var(--panel);font-weight:700;cursor:pointer}
+#bClearH{background:transparent;border:2px solid #d0302a;color:#d0302a}
+</style>
+<section id="p-rec" hidden>
+ <h2 style="margin-top:0">Excel に出力</h2>
+ <p class="note">いま表示している記録（個人の集計・全ラップ・通過タイム・チーム・目安との差）を1つのファイルにまとめます。</p>
+ <div class="row2"><input type="text" id="title" placeholder="記録名（例：12/17 外周600m×5）" aria-label="記録名" style="flex:1 1 16em"><button id="bXls">Excel で出力</button></div>
+ <div class="note" id="xlsMsg"></div>
+ <h2>過去の記録（5回分）</h2>
+ <p class="note">計測をストップすると、この端末に自動で残ります。6回目を残すと、いちばん古い記録が消えます。</p>
+ <div class="row2"><button id="bSave">記録名をつけて残す</button><button id="bClearH">過去の記録をすべて消去</button><span class="note" id="dbMsg"></span></div>
+ <div id="recList"></div>
+ <h2>バックアップ</h2>
+ <p class="note">記録はこの端末の中に残ります。iPhone と iPad で名簿や記録をそろえたいときや、機種変更のときに使います。</p>
+ <div class="row2"><button id="bBak">バックアップを作る</button><label class="btnf">バックアップを読み込む<input type="file" id="bakIn" accept=".json,application/json" hidden></label><span class="note" id="bakMsg"></span></div>
+</section>
+</main>
+
+<style>
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#dlg.on{display:flex}
+#dlg>div{background:var(--bg);border-radius:14px;padding:18px;max-width:420px;width:100%}
+#dlg .row2{justify-content:flex-end;margin:14px 0 0}
+#dOk{background:var(--track);color:#fff}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14202a;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90vw}
+#toast.on{opacity:1}
+</style>
+<div id="dlg" role="dialog" aria-modal="true"><div><div id="dTxt"></div><div class="row2"><button id="dNo">やめる</button><button id="dOk">はい</button></div></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LAPS=[200,300,320,400,500,580,600,700,800,820,1000,1200,1500,2000,3000];
+const BENCH0=[
+ {k:'全国大会・区間上位',m:535,f:595},
+ {k:'全国大会・平均',m:590,f:670},
+ {k:'静岡県大会・上位',m:600,f:675},
+ {k:'静岡県大会・平均',m:630,f:710}];
+const TABS=[['timer','計測'],['runner','個人'],['team','チーム'],['set','設定'],['rec','記録']];
+const KEY='ekidenLap_v1';
+
+function defRoster(){return Array.from({length:20},(_,i)=>({id:'r'+(i+1),name:'選手'+String(i+1).padStart(2,'0'),sex:'男',team:'ABC'[Math.floor(i/7)],on:true}))}
+let S={cfg:{lapM:600,target:5,guard:5},bench:BENCH0.map(b=>({...b})),runners:defRoster(),live:{start:null,stop:null,laps:{},undo:[]},title:'',hist:[]};
+
+function load(o){if(!o||!o.runners)return;S={...S,...o,cfg:{...S.cfg,...o.cfg},live:{start:null,stop:null,laps:{},undo:[],...o.live}}}
+try{load(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){}
+let saveT;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(saveDb,1500)}
+
+/* ---------- 計算 ---------- */
+const fmt=(ms,d=1)=>{if(ms==null||!isFinite(ms))return '—';const neg=ms<0;ms=Math.abs(ms);let s=ms/1000;const m=Math.floor(s/60);s-=m*60;let ss=s.toFixed(d);if(ss.startsWith('60')){return fmt((m+1)*60000*(neg?-1:1),d)}return (neg?'-':'')+m+':'+(s<10?'0':'')+ss};
+const fmtS=s=>fmt(s*1000,0);
+const parseT=t=>{const m=String(t).trim().match(/^(\d+)[:：'](\d{1,2}(?:\.\d+)?)$/);if(m)return +m[1]*60+ +m[2];const n=parseFloat(t);return isFinite(n)?n:null};
+const now=()=>Date.now();
+const elapsed=()=>S.live.start?((S.live.stop||now())-S.live.start):0;
+const active=()=>S.runners.filter(r=>r.on);
+function splits(id){const c=S.live.laps[id]||[];return c.map((t,i)=>t-(i?c[i-1]:0))}
+function stats(r){
+ const sp=splits(r.id),n=sp.length,L=S.cfg.lapM;
+ if(!n)return {r,n:0,sp,cum:[]};
+ const tot=sp.reduce((a,b)=>a+b,0),dist=n*L;
+ const pace=tot/1000/dist*1000; // 秒/km
+ const t3=tot/1000*Math.pow(3000/dist,1.06); // リーゲル式
+ return {r,n,sp,cum:S.live.laps[r.id],tot,dist,avg:tot/n,best:Math.min(...sp),worst:Math.max(...sp),pace,kmh:dist/1000/(tot/3600000),t3};
+}
+const TC=['#1f63d6','#e07b10','#1a9450','#8e3fc0','#0f8f9a','#d6336c','#6b7a1f','#7a4b2a'];
+function teamNames(){return [...new Set(S.runners.map(r=>r.team||'（なし）'))].sort((a,b)=>a.localeCompare(b,'ja'))}
+function tcol(t){const n=teamNames(),i=n.indexOf(t||'（なし）');return TC[(i<0?0:i)%TC.length]}
+const tvar=t=>`--tc:${tcol(t)}`;
+/* 差の表示：速くなった＝赤▲、遅くなった＝青▼ */
+function diffHtml(ms,word){if(ms==null||!isFinite(ms))return '';const v=Math.round(ms/100)/10;
+ if(v===0)return `<span class="df eq">±0.0秒</span>`;
+ return v<0?`<span class="df up">▲${(-v).toFixed(1)}秒${word?' 速い':''}</span>`:`<span class="df dn">▼${v.toFixed(1)}秒${word?' 遅い':''}</span>`}
+/* 同じ1周の距離で走った、ひとつ前の記録 */
+function prevOf(r){const cur=S.live.start?'rec'+S.live.start:'';
+ const h=S.hist.filter(x=>x.id!==cur&&x.lapM===S.cfg.lapM&&(!S.live.start||x.ts<S.live.start)&&(x.live.laps[r.id]||[]).length).sort((a,b)=>b.ts-a.ts)[0];
+ if(!h)return null;const c=h.live.laps[r.id],n=c.length,sp=c.map((t,i)=>t-(i?c[i-1]:0)),tot=c[n-1],dist=n*h.lapM;
+ return {h,n,avg:tot/n,best:Math.min(...sp),t3:tot/1000*Math.pow(3000/dist,1.06)}}
+const benchOf=sex=>S.bench.map(b=>({k:b.k,s:sex==='女'?b.f:b.m}));
+
+/* ---------- タブ ---------- */
+$('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" data-t="${k}" aria-selected="false">${l}</button>`).join('');
+let tab='timer';
+function show(t){if(!TABS.some(x=>x[0]===t))t='timer';tab=t;
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+ TABS.forEach(([k])=>$('p-'+k).hidden=k!==t);render()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){history.replaceState(null,'','#'+b.dataset.t);show(b.dataset.t)}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- 距離 ---------- */
+function lapOpts(){const v=S.cfg.lapM,list=LAPS.includes(v)?LAPS:[...LAPS,v].sort((a,b)=>a-b);return list.map(m=>`<option value="${m}"${m===v?' selected':''}>${m}m</option>`).join('')}
+function setLap(v){v=Math.round(+v);if(!(v>=50&&v<=5000))return;S.cfg.lapM=v;save();render()}
+$('lapSel').addEventListener('change',e=>setLap(e.target.value));
+$('lapSel2').addEventListener('change',e=>setLap(e.target.value));
+$('lapCustom').addEventListener('change',e=>{setLap(e.target.value);e.target.value=''});
+
+/* ---------- ダイアログ ---------- */
+function ask(html,ok='はい'){return new Promise(res=>{$('dTxt').innerHTML=html;$('dOk').textContent=ok;$('dlg').classList.add('on');$('dOk').focus();
+ const done=v=>{$('dlg').classList.remove('on');$('dOk').onclick=$('dNo').onclick=null;res(v)};$('dOk').onclick=()=>done(true);$('dNo').onclick=()=>done(false)})}
+let toT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toT);toT=setTimeout(()=>e.classList.remove('on'),1800)}
+
+/* ---------- 計測 ---------- */
+function renderGrid(){
+ const L=S.cfg.lapM,tg=S.cfg.target;
+ $('grid').innerHTML=active().map((r,i)=>{const st=stats(r),last=st.n?st.sp[st.n-1]:null,done=tg>0&&st.n>=tg;
+  return `<button class="rb${done?' done':''}" style="${tvar(r.team)}" data-id="${esc(r.id)}"><span class="cnt num">${st.n}${tg>0?'/'+tg:''}</span><span class="nm">${esc(r.name)}</span><span class="lp num">${last!=null?fmt(last):'—'}${st.n>1?diffHtml(last-st.sp[st.n-2]):''}</span><span class="mt num">${st.n?'通過 '+fmt(st.cum[st.n-1])+' ・ '+(st.n*L)+'m':('<span class="tg">'+esc(r.team)+'チーム</span>')}</span></button>`}).join('')||'<p class="note">設定で「参加」の選手を選んでください。</p>';
+ $('gTxt').textContent=S.cfg.guard;
+ const used=[...new Set(active().map(r=>r.team||'（なし）'))].sort((a,b)=>a.localeCompare(b,'ja'));
+ $('legend').innerHTML=used.length>1?used.map(t=>`<span class="tg" style="${tvar(t)}">${esc(t)}チーム ${active().filter(r=>(r.team||'（なし）')===t).length}人</span>`).join(''):'';
+}
+/* 指が触れた瞬間の時刻で記録し、指を離したときに確定（スクロール操作は記録しない） */
+/* 2人が同時に来ても、指ごとに別々に記録する */
+const pds=new Map();
+$('grid').addEventListener('pointerdown',e=>{const b=e.target.closest('.rb');if(!b)return;pds.set(e.pointerId,{id:b.dataset.id,at:now(),x:e.clientX,y:e.clientY})});
+$('grid').addEventListener('pointerup',e=>{const pd=pds.get(e.pointerId);pds.delete(e.pointerId);if(!pd)return;const d=Math.hypot(e.clientX-pd.x,e.clientY-pd.y);if(d<24)tap(pd.id,pd.at)});
+$('grid').addEventListener('pointercancel',e=>pds.delete(e.pointerId));
+$('grid').addEventListener('contextmenu',e=>e.preventDefault());
+$('grid').addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest('.rb');if(b)tap(b.dataset.id,now())}});
+function tap(id,at){
+ const lv=S.live;if(!lv.start){toast('先に「一斉スタート」を押してください');return}
+ if(lv.stop){toast('計測は止まっています');return}
+ const t=at-lv.start,arr=lv.laps[id]||(lv.laps[id]=[]),r=S.runners.find(x=>x.id===id);
+ if(arr.length&&t-arr[arr.length-1]<S.cfg.guard*1000){toast(r.name+'：連続タップを無視しました');return}
+ if(S.cfg.target>0&&arr.length>=S.cfg.target){toast(r.name+'は目標周回に到達しています');return}
+ arr.push(t);lv.undo.push(id);save();
+ try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+ render();const nb=document.querySelector(`.rb[data-id="${CSS.escape(id)}"]`);if(nb){nb.classList.add('flash')}
+ const n=arr.length;toast(`${r.name} ${n}周目 ${fmt(t-(n>1?arr[n-2]:0))}`);
+}
+$('bStart').addEventListener('click',async()=>{const lv=S.live;
+ if(lv.start&&!lv.stop){lv.stop=now();save();keep();render();toast('ストップしました（記録を残しました）');return}
+ if(lv.start&&lv.stop)keep();
+ S.live={start:now(),stop:null,laps:{},undo:[]};save();render()});
+$('bUndo').addEventListener('click',()=>{const lv=S.live,id=lv.undo.pop();if(!id){toast('取り消せる記録がありません');return}
+ const a=lv.laps[id];a&&a.pop();const r=S.runners.find(x=>x.id===id);save();if(lv.stop)keep();render();toast((r?r.name:'')+'の最後のラップを取り消しました')});
+$('bReset').addEventListener('click',async()=>{if(!S.live.start)return;if(await ask('画面の記録を消して、計測前にもどしますか？<br><small>ラップがある記録は「記録」タブに残ります。</small>','消す')){if(S.live.stop||hasLaps(S.live)){if(!S.live.stop)S.live.stop=now();keep()}S.live={start:null,stop:null,laps:{},undo:[]};save();render()}});
+
+/* ---------- 個人 ---------- */
+function benchBars(sex,t3,meLabel){
+ const rows=benchOf(sex).map(b=>({k:b.k,s:b.s,me:false}));
+ if(t3)rows.push({k:meLabel,s:t3,me:true});
+ rows.sort((a,b)=>a.s-b.s);const mx=3000/Math.min(...rows.map(x=>x.s));
+ return '<div class="bars">'+rows.map(x=>`<div class="bar${x.me?' me':''}"><span>${esc(x.k)}</span><div class="t"><div class="f" style="width:${(3000/x.s/mx*100).toFixed(1)}%"></div></div><span class="num">${fmtS(x.s)}</span></div>`).join('')+'</div>';
+}
+function renderRunner(){
+ const sel=$('rSel'),cur=sel.value;sel.innerHTML=S.runners.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}（${esc(r.team)}）</option>`).join('');
+ if(S.runners.some(r=>r.id===cur))sel.value=cur;
+ const r=S.runners.find(x=>x.id===sel.value);if(!r){$('rBody').innerHTML='';return}
+ const st=stats(r),L=S.cfg.lapM;
+ if(!st.n){$('rBody').innerHTML='<p class="note">まだラップがありません。</p>';return}
+ const bl=benchOf(r.sex);
+ let h=`<div class="kpi"><div><span>平均ラップ（${L}m）</span><b class="num">${fmt(st.avg)}</b></div><div><span>1kmあたり</span><b class="num">${fmtS(st.pace)}</b></div><div><span>時速</span><b class="num">${st.kmh.toFixed(1)}km</b></div><div><span>3000m換算</span><b class="num">${fmtS(st.t3)}</b></div></div>`;
+ h=`<p style="${tvar(r.team)}"><span class="tg">${esc(r.team)}チーム</span></p>`+h;
+ const pv=prevOf(r);
+ h+=pv?`<h2>前回（${esc(pv.h.when)}${pv.h.title?'・'+esc(pv.h.title):''}）と比べて</h2><p class="note">同じ1周${L}mの記録と比べています（前回 ${pv.n}周）。</p><div class="cmp">
+  <div><span>平均ラップ</span><b class="num">${fmt(st.avg)}</b> ${diffHtml(st.avg-pv.avg,1)}<span class="num">前回 ${fmt(pv.avg)}</span></div>
+  <div><span>最速ラップ</span><b class="num">${fmt(st.best)}</b> ${diffHtml(st.best-pv.best,1)}<span class="num">前回 ${fmt(pv.best)}</span></div>
+  <div><span>3000m換算</span><b class="num">${fmtS(st.t3)}</b> ${diffHtml((st.t3-pv.t3)*1000,1)}<span class="num">前回 ${fmtS(pv.t3)}</span></div></div>`
+  :`<p class="note">同じ1周${L}mの前回の記録はまだありません。</p>`;
+ h+=`<p>約 <b>${st.dist}m</b> を <b class="num">${fmt(st.tot)}</b> で走りました（${st.n}周、最速 <span class="num">${fmt(st.best)}</span>／最遅 <span class="num">${fmt(st.worst)}</span>）。</p>`;
+ h+=`<h2>${esc(r.sex)}子の目安と比べる（3000m）</h2>`+benchBars(r.sex,st.t3,r.name)+`<p class="note">3000m換算は走った距離とタイムからリーゲル式で出した目安です。短い距離ほど実際より速めに出ます。</p>`;
+ h+=`<h2>${L}m を目安の選手が走ると</h2><div class="scroll"><table><thead><tr><th>目安</th><th>${L}mのラップ</th><th>あなたの平均との差</th></tr></thead><tbody>`+
+  bl.map(b=>{const lap=b.s/3000*L*1000;const d=st.avg-lap;return `<tr><td>${esc(b.k)}</td><td class="num">${fmt(lap)}</td><td class="num">${d>0?'+':''}${(d/1000).toFixed(1)}秒</td></tr>`}).join('')+'</tbody></table></div>';
+ h+=`<h2>ラップ一覧</h2><div class="scroll"><table><thead><tr><th>周</th><th>ラップ</th><th>前の周との差</th><th>通過</th><th>距離</th><th>1kmペース</th><th>平均との差</th></tr></thead><tbody>`+
+  st.sp.map((s,i)=>`<tr><td>${i+1}周目</td><td class="num">${fmt(s)}</td><td class="num">${i?diffHtml(s-st.sp[i-1]):'—'}</td><td class="num">${fmt(st.cum[i])}</td><td class="num">${(i+1)*L}m</td><td class="num">${fmtS(s/1000/L*1000)}</td><td class="num">${s>st.avg?'+':''}${((s-st.avg)/1000).toFixed(1)}</td></tr>`).join('')+'</tbody></table></div>';
+ $('rBody').innerHTML=h;
+}
+$('rSel').addEventListener('change',renderRunner);
+
+/* ---------- チーム ---------- */
+function teams(){const m=new Map();S.runners.filter(r=>r.on).forEach(r=>{const k=r.team||'（なし）';m.has(k)||m.set(k,[]);m.get(k).push(r)});return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ja'))}
+function teamStat(list){const ss=list.map(stats).filter(s=>s.n);if(!ss.length)return null;
+ const tot=ss.reduce((a,s)=>a+s.tot,0),dist=ss.reduce((a,s)=>a+s.dist,0);
+ return {ss,pace:tot/1000/dist*1000,avgLap:tot/dist*S.cfg.lapM,sum3:ss.reduce((a,s)=>a+s.t3,0),dist}}
+function renderTeam(){
+ const L=S.cfg.lapM,ts=teams();
+ let h=`<p class="note">1周 ${L}m で計算しています。チーム分けは「設定」で変えられます。</p>`;
+ const rank=[];
+ ts.forEach(([k,list])=>{const t=teamStat(list);
+  h+=`<div class="tcard" style="${tvar(k)}"><h3>${esc(k)}チーム <small class="note">${list.length}人</small></h3>`;
+  if(!t){h+='<p class="note">まだ記録がありません。</p></div>';return}
+  rank.push({k,t});
+  h+=`<div class="tsum"><span>平均ラップ <b class="num">${fmt(t.avgLap)}</b></span><span>1kmペース <b class="num">${fmtS(t.pace)}</b></span><span>合計距離 <b class="num">${(t.dist/1000).toFixed(1)}km</b></span><span>3000m換算の合計 <b class="num">${fmt(t.sum3*1000,0)}</b></span></div>`;
+  h+=`<div class="scroll"><table><thead><tr><th>名前</th><th>周回</th><th>平均ラップ</th><th>最速</th><th>1km</th><th>3000m換算</th><th>前回比</th></tr></thead><tbody>`+
+   t.ss.slice().sort((a,b)=>a.pace-b.pace).map(s=>`<tr><td>${esc(s.r.name)}</td><td class="num">${s.n}</td><td class="num">${fmt(s.avg)}</td><td class="num">${fmt(s.best)}</td><td class="num">${fmtS(s.pace)}</td><td class="num">${fmtS(s.t3)}</td><td class="num">${(p=>p?diffHtml(s.avg-p.avg):'—')(prevOf(s.r))}</td></tr>`).join('')+'</tbody></table></div></div>';
+ });
+ const all=active().map(stats).filter(s=>s.n).sort((a,b)=>a.pace-b.pace);
+ if(all.length){
+  const mx=1000/all[0].pace,lines=benchOf('男');
+  h+=`<h2>全員のスピード順</h2><div class="bars">`+all.map(s=>`<div class="bar me" style="${tvar(s.r.team)}"><span>${esc(s.r.name)} <span class="tg">${esc(s.r.team)}</span></span><div class="t"><div class="f" style="width:${(1000/s.pace/mx*100).toFixed(1)}%"></div></div><span class="num">${fmtS(s.pace)}/km</span></div>`).join('')+'</div>';
+  h+=`<h2>目安のペース（1km）</h2><div class="scroll"><table><thead><tr><th>目安</th><th>男子 1km</th><th>男子 ${L}m</th><th>女子 1km</th><th>女子 ${L}m</th></tr></thead><tbody>`+
+   S.bench.map(b=>`<tr><td>${esc(b.k)}</td><td class="num">${fmtS(b.m/3)}</td><td class="num">${fmt(b.m/3000*L*1000)}</td><td class="num">${fmtS(b.f/3)}</td><td class="num">${fmt(b.f/3000*L*1000)}</td></tr>`).join('')+'</tbody></table></div>';
+ }
+ $('tBody').innerHTML=h;
+}
+
+/* ---------- 設定 ---------- */
+function renderSet(){
+ $('lapSel2').innerHTML=lapOpts();$('target').value=S.cfg.target;$('guard').value=S.cfg.guard;
+ $('rosterB').innerHTML=S.runners.map((r,i)=>`<tr data-i="${i}"><td class="num">${i+1}</td><td><input type="checkbox" data-f="on" aria-label="参加"${r.on?' checked':''} style="width:24px;height:24px"></td><td><input type="text" data-f="name" value="${esc(r.name)}" aria-label="名前"></td><td><select data-f="sex" aria-label="男女"><option${r.sex==='男'?' selected':''}>男</option><option${r.sex==='女'?' selected':''}>女</option></select></td><td><input type="text" data-f="team" value="${esc(r.team)}" aria-label="チーム" style="width:5em;border-left:8px solid ${tcol(r.team)}"></td></tr>`).join('');
+ $('benchB').innerHTML=S.bench.map((b,i)=>`<tr data-i="${i}"><td>${esc(b.k)}</td><td><input type="text" inputmode="decimal" data-f="m" value="${fmtS(b.m)}" aria-label="${esc(b.k)} 男子"></td><td><input type="text" inputmode="decimal" data-f="f" value="${fmtS(b.f)}" aria-label="${esc(b.k)} 女子"></td></tr>`).join('');
+}
+$('target').addEventListener('change',e=>{S.cfg.target=Math.max(0,Math.round(+e.target.value||0));save()});
+$('guard').addEventListener('change',e=>{S.cfg.guard=Math.max(0,+e.target.value||0);save()});
+$('rosterB').addEventListener('change',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f;if(!tr||!f)return;const r=S.runners[+tr.dataset.i];
+ r[f]=f==='on'?e.target.checked:e.target.value.trim()||(f==='team'?'A':r[f]);save();if(f==='team')renderSet()});
+$('addR').addEventListener('click',()=>{let n=S.runners.length+1;while(S.runners.some(r=>r.id==='r'+n))n++;S.runners.push({id:'r'+n,name:'選手'+String(S.runners.length+1).padStart(2,'0'),sex:'男',team:'A',on:true});save();renderSet()});
+$('delR').addEventListener('click',async()=>{const r=S.runners[S.runners.length-1];if(!r)return;if(await ask(esc(r.name)+'を名簿から削除しますか？','削除')){S.runners.pop();save();renderSet()}});
+$('benchB').addEventListener('change',e=>{const tr=e.target.closest('tr'),f=e.target.dataset.f,v=parseT(e.target.value);if(!tr||!f)return;if(v&&v>60){S.bench[+tr.dataset.i][f]=v;save()}else toast('「9:50」のように分:秒で入力してください');renderSet()});
+$('benchReset').addEventListener('click',()=>{S.bench=BENCH0.map(b=>({...b}));save();renderSet()});
+
+/* ---------- Excel ---------- */
+let xlsxP;
+function loadXlsx(){return xlsxP||(xlsxP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='xlsx.full.min.js';s.onload=()=>res(window.XLSX);s.onerror=()=>{xlsxP=null;rej(new Error('load'))};document.head.appendChild(s)}))}
+function sheetData(){
+ const L=S.cfg.lapM,rs=S.runners.filter(r=>r.on||(S.live.laps[r.id]||[]).length),ss=rs.map(stats),maxN=Math.max(0,...ss.map(s=>s.n));
+ const sec=ms=>ms==null?'':Math.round(ms/100)/10;
+ const sum=[['No','名前','男女','チーム','周回数','距離(m)','合計タイム','平均ラップ','平均ラップ(秒)','最速ラップ','最遅ラップ','1kmペース','時速(km/h)','3000m換算',...S.bench.map(b=>b.k+'との差(秒)')]];
+ ss.forEach((s,i)=>{const r=s.r,no=S.runners.indexOf(r)+1;if(!s.n){sum.push([no,r.name,r.sex,r.team,0]);return}
+  sum.push([no,r.name,r.sex,r.team,s.n,s.dist,fmt(s.tot),fmt(s.avg),sec(s.avg),fmt(s.best),fmt(s.worst),fmtS(s.pace),Math.round(s.kmh*10)/10,fmtS(s.t3),...benchOf(r.sex).map(b=>Math.round(s.t3-b.s))])});
+ const head=['No','名前','チーム',...Array.from({length:maxN},(_,i)=>(i+1)+'周目')];
+ const lap=[head],cum=[head.map((h,i)=>i>2?h+'通過':h)],lapS=[head.map((h,i)=>i>2?h+'(秒)':h)];
+ ss.forEach(s=>{const b=[S.runners.indexOf(s.r)+1,s.r.name,s.r.team];lap.push([...b,...s.sp.map(x=>fmt(x))]);cum.push([...b,...(s.cum||[]).map(x=>fmt(x))]);lapS.push([...b,...s.sp.map(sec)])});
+ const tm=[['チーム','人数','記録あり','平均ラップ','1kmペース','合計距離(m)','3000m換算の合計']];
+ teams().forEach(([k,list])=>{const t=teamStat(list);tm.push(t?[k,list.length,t.ss.length,fmt(t.avgLap),fmtS(t.pace),t.dist,fmt(t.sum3*1000,0)]:[k,list.length,0])});
+ const bn=[['目安','男子3000m','男子1km','男子'+L+'m','女子3000m','女子1km','女子'+L+'m']];
+ S.bench.forEach(b=>bn.push([b.k,fmtS(b.m),fmtS(b.m/3),fmt(b.m/3000*L*1000),fmtS(b.f),fmtS(b.f/3),fmt(b.f/3000*L*1000)]));
+ const st=S.live.start?new Date(S.live.start):new Date();
+ const info=[['記録名',S.title||''],['計測日',`${st.getFullYear()}/${st.getMonth()+1}/${st.getDate()} ${st.getHours()}:${String(st.getMinutes()).padStart(2,'0')}`],['1周の距離(m)',L],['目標周回数',S.cfg.target||'制限なし'],['メモ','3000m換算はリーゲル式による目安。目安タイムは過去の大会結果からのおおよその値。']];
+ return [['集計',sum],['ラップ',lap],['ラップ(秒)',lapS],['通過タイム',cum],['チーム',tm],['比較の目安',bn],['計測情報',info]];
+}
+$('bXls').addEventListener('click',async()=>{
+ const msg=$('xlsMsg');if(!Object.values(S.live.laps).some(a=>a.length)){msg.textContent='まだラップの記録がありません。';return}
+ msg.textContent='Excel を作っています…';
+ try{
+  const X=await loadXlsx(),wb=X.utils.book_new();
+  sheetData().forEach(([n,a])=>{const ws=X.utils.aoa_to_sheet(a);ws['!cols']=a[0].map((_,i)=>({wch:i===1?12:i===0?6:11}));X.utils.book_append_sheet(wb,ws,n)});
+  const buf=X.write(wb,{bookType:'xlsx',type:'array'});
+  const st=S.live.start?new Date(S.live.start):new Date();
+  const name=(S.title||'駅伝ラップ').replace(/[\\/:*?"<>|]/g,' ').trim()+'_'+st.getFullYear()+String(st.getMonth()+1).padStart(2,'0')+String(st.getDate()).padStart(2,'0')+'.xlsx';
+  const how=await saveFile(name,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  msg.textContent=how==='share'?name+' を作りました。「ファイルに保存」やメール・AirDropで送れます。':how==='cancel'?'出力をやめました。':name+' を保存しました。';
+ }catch(e){msg.textContent='出力できませんでした（'+(e&&e.message||'取り消し')+'）。もう一度お試しください。'}
+});
+$('title').addEventListener('input',e=>{S.title=e.target.value;save()});
+$('title').addEventListener('change',()=>{if(S.live.stop&&S.hist.some(h=>h.id==='rec'+S.live.start))keep()});
+
+/* ---------- 記録の履歴（過去5回まで自動保存） ---------- */
+const MAXH=5;
+let db=null;
+if(!Array.isArray(S.hist))S.hist=[];
+const hasLaps=lv=>Object.values(lv.laps||{}).some(a=>a.length);
+function makeRec(){const lv=S.live,st=new Date(lv.start);
+ return {id:'rec'+lv.start,title:S.title||'',ts:lv.start,when:`${st.getMonth()+1}/${st.getDate()} ${st.getHours()}:${String(st.getMinutes()).padStart(2,'0')}`,lapM:S.cfg.lapM,target:S.cfg.target,count:Object.values(lv.laps).filter(a=>a.length).length,runners:JSON.parse(JSON.stringify(S.runners)),live:{start:lv.start,stop:lv.stop||now(),laps:JSON.parse(JSON.stringify(lv.laps)),undo:[]}}}
+/* いまの記録を履歴に入れる（同じ計測なら上書き）。古いものは5回を超えたら消す */
+function keep(){const lv=S.live;if(!lv.start||!hasLaps(lv))return;
+ const rec=makeRec();S.hist=[rec,...S.hist.filter(h=>h.id!==rec.id)].sort((a,b)=>b.ts-a.ts);
+ const drop=S.hist.slice(MAXH);S.hist=S.hist.slice(0,MAXH);save();
+ if(db){db.doc('records/'+rec.id).set(rec).catch(()=>{});drop.forEach(h=>db.doc('records/'+h.id).delete().catch(()=>{}))}
+ if(tab==='rec')renderRec()}
+function renderRec(){
+ $('title').value=S.title||'';const cur=S.live.start?'rec'+S.live.start:'';
+ $('recList').innerHTML=S.hist.length?S.hist.map((r,i)=>`<div class="rec"><div><b>${i+1}. ${esc(r.title||'（記録名なし）')}</b>${r.id===cur?' <span class="tg" style="--tc:var(--track)">表示中</span>':''}<div class="note num">${esc(r.when)} ・ 1周${esc(r.lapM)}m ・ ${esc(r.count)}人</div></div><div class="a"><button data-o="${esc(r.id)}">開く</button><button data-d="${esc(r.id)}">削除</button></div></div>`).join(''):'<p class="note">まだ記録がありません。計測をストップすると、ここに自動で残ります。</p>';
+}
+async function saveDb(){if(!db)return;try{await db.doc('settings/main').set({cfg:S.cfg,bench:S.bench,runners:S.runners})}catch(e){}}
+async function loadRecs(){if(!db)return;try{const q=await db.collection('records').get();
+ const all=[...S.hist];q.docs.forEach(d=>{const x={id:d.id,...d.data()};if(!all.some(h=>h.id===x.id))all.push(x)});
+ all.sort((a,b)=>b.ts-a.ts);const drop=all.slice(MAXH);S.hist=all.slice(0,MAXH);save();
+ S.hist.forEach(h=>{if(!q.docs.some(d=>d.id===h.id))db.doc('records/'+h.id).set(h).catch(()=>{})});
+ drop.forEach(h=>db.doc('records/'+h.id).delete().catch(()=>{}));
+ if(tab==='rec')renderRec()}catch(e){}}
+$('bSave').addEventListener('click',()=>{if(!S.live.start||!hasLaps(S.live)){toast('残す記録がありません');return}keep();$('dbMsg').textContent='記録名を更新しました。'});
+$('bClearH').addEventListener('click',async()=>{
+ if(!S.hist.length){toast('消去する記録がありません');return}
+ if(!await ask(`過去の記録（${S.hist.length}件）をすべて消去しますか？<br><small>元にもどせません。画面に表示中の計測はそのまま残ります。</small>`,'すべて消去'))return;
+ const ids=S.hist.map(h=>h.id);S.hist=[];save();
+ if(db){ids.forEach(id=>db.doc('records/'+id).delete().catch(()=>{}));try{const q=await db.collection('records').get();q.docs.forEach(d=>db.doc('records/'+d.id).delete().catch(()=>{}))}catch(e){}}
+ renderRec();toast('過去の記録をすべて消去しました')});
+$('recList').addEventListener('click',async e=>{const o=e.target.dataset.o,d=e.target.dataset.d;
+ if(o){const r=S.hist.find(x=>x.id===o);if(!r)return;
+  if(S.live.start&&!S.live.stop){toast('計測中は開けません。先にストップしてください');return}
+  keep();
+  S.runners=JSON.parse(JSON.stringify(r.runners));S.cfg.lapM=r.lapM;S.cfg.target=r.target??S.cfg.target;S.live=JSON.parse(JSON.stringify(r.live));S.title=r.title||'';save();toast('「'+(r.title||r.when)+'」を開きました');render()}
+ if(d){const r=S.hist.find(x=>x.id===d);if(!r||!await ask('「'+esc(r.title||r.when)+'」の記録を削除しますか？<br><small>元にもどせません。</small>','削除'))return;
+  S.hist=S.hist.filter(x=>x.id!==d);save();if(db)db.doc('records/'+d).delete().catch(()=>{});renderRec()}
+});
+
+/* ---------- 描画 ---------- */
+function render(){
+ $('lapSel').innerHTML=lapOpts();
+ const lv=S.live,nT=Object.values(lv.laps).reduce((a,b)=>a+b.length,0);
+ $('status').textContent=!lv.start?`スタート前です（${active().length}人）`:lv.stop?`計測終了 ・ ${nT}回記録`:`計測中 ・ ${nT}回記録`;
+ const run=!!(lv.start&&!lv.stop);$('bStart').innerHTML=run?'ストップ<span class="bc num" id="bClk"></span>':'一斉スタート';wake(run);$('bStart').classList.toggle('run',run);
+ tick();
+ if(tab==='timer')renderGrid();if(tab==='runner')renderRunner();if(tab==='team')renderTeam();if(tab==='set')renderSet();if(tab==='rec')renderRec();
+}
+function tick(){const t=fmt(elapsed());$('clock').textContent=t;const c=$('bClk');if(c)c.textContent=t}
+/* 計測中は画面が暗くならないようにする（できる端末のみ） */
+let wl=null;
+async function wake(on){try{if(on&&!wl&&navigator.wakeLock&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}else if(!on&&wl){await wl.release();wl=null}}catch(e){wl=null}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')render()});
+setInterval(()=>{if(S.live.start&&!S.live.stop)tick()},100);
+document.addEventListener('animationend',e=>e.target.classList.remove('flash'));
+
+/* ファイル保存：iPhone・iPadは共有シート、パソコンはダウンロード */
+async function saveFile(name,blob){
+ try{const f=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){await navigator.share({files:[f],title:name});return 'share'}}
+ catch(e){if(e&&e.name==='AbortError')return 'cancel'}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return 'download'}
+/* バックアップ（iPhone⇔iPadの移しかえ用） */
+$('bBak').addEventListener('click',async()=>{const d=new Date(),n='駅伝ラップ_バックアップ_'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
+ const how=await saveFile(n,new Blob([JSON.stringify({app:'ekidenLap',v:1,data:S})],{type:'application/json'}));$('bakMsg').textContent=how==='cancel'?'':'バックアップを作りました。';});
+$('bakIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const o=JSON.parse(await f.text());if(!o||o.app!=='ekidenLap'||!o.data||!o.data.runners)throw 0;
+  if(!await ask('バックアップを読み込みますか？<br><small>名簿・設定・過去の記録が、ファイルの内容に置きかわります。</small>','読み込む'))return;
+  S={cfg:{lapM:600,target:5,guard:5},bench:BENCH0.map(b=>({...b})),runners:[],live:{start:null,stop:null,laps:{},undo:[]},title:'',hist:[]};load(o.data);if(!Array.isArray(S.hist))S.hist=[];save();render();$('bakMsg').textContent='読み込みました。'}
+ catch(err){$('bakMsg').textContent='このファイルは読み込めませんでした。'}});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+show(location.hash.slice(1)||'timer');
+
+
+}
+</script>
+</body>
+</html>
